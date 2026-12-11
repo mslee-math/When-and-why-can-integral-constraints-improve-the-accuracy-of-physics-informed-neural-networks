@@ -1,6 +1,6 @@
 # Integral constraints in physics-informed neural networks
 
-This repository contains the code to reproduce the four numerical experiments in Myeong-Su Lee's paper [When and why can integral constraints improve the accuracy of physics-informed neural networks?](https://arxiv.org/abs/2611.25515).
+This repository contains the code to reproduce the four numerical experiments in the paper [When and why can integral constraints improve the accuracy of physics-informed neural networks?](https://arxiv.org/abs/2611.25515).
 
 ## Environment
 
