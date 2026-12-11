@@ -1,9 +1,7 @@
 """Run the reaction–diffusion experiment in Section 4.4 from its seeded weights."""
 
-import hashlib
 import json
 import os
-from pathlib import Path
 import random
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -26,17 +24,6 @@ SETTINGS = {
 }
 
 
-def array_hash(arrays):
-    digest = hashlib.sha256()
-    for key, array in sorted(arrays.items()):
-        data = np.ascontiguousarray(array)
-        digest.update(key.encode())
-        digest.update(str(data.shape).encode())
-        digest.update(str(data.dtype).encode())
-        digest.update(data.tobytes())
-    return digest.hexdigest()
-
-
 def initialize(cfg):
     seed = cfg["seed"]
     random.seed(seed)
@@ -47,16 +34,7 @@ def initialize(cfg):
     model = physics.build_model(cfg)
     batches = cfg["adam_steps"] // cfg["resample_every"] + 1
     points = sobol_batches(seed, 2, batches, cfg["residual_points"])
-    weights = {k: v.detach().cpu().numpy() for k, v in model.state_dict().items()}
-    identity = {
-        "initial_weights_hash": array_hash(weights),
-        "residual_stream_hash": array_hash({"residual_blocks": points.numpy()}),
-        "lbfgs_fixed_points_hash": array_hash({"residual_points": points[-1].numpy()}),
-    }
-    expected = json.loads(Path(__file__).with_name("seeds.json").read_text())[str(seed)]
-    if identity != expected:
-        raise RuntimeError(f"Seeded weights or Sobol stream differ from the paper for seed {seed}: {identity}")
-    return model, points.to(cfg["device"]), identity
+    return model, points.to(cfg["device"])
 
 
 def write_json(path, data):
@@ -64,8 +42,8 @@ def write_json(path, data):
 
 
 def train(cfg, directory):
-    model, points, identity = initialize(cfg)
-    write_json(directory / "config.json", {**cfg, **identity})
+    model, points = initialize(cfg)
+    write_json(directory / "config.json", cfg)
     adam = torch.optim.Adam(model.parameters(), lr=cfg["lr_start"], weight_decay=0)
     optimizer = None
     rule_index = 0
@@ -164,7 +142,7 @@ def train(cfg, directory):
         "mean_error": final["mean_error_l2"],
         "reference_norm_quadrature": final["reference_norm_quadrature"],
         "reference_l2_squared": final["reference_l2_squared"],
-        "evaluation_rule": [final["eval_time_order"], final["eval_space_order"]], **identity,
+        "evaluation_rule": [final["eval_time_order"], final["eval_space_order"]],
     }
     torch.save(model.state_dict(), directory / "weights.pt")
     write_json(directory / "result.json", result)

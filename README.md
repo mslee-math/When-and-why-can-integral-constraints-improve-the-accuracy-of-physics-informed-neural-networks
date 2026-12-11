@@ -1,6 +1,6 @@
 # Integral constraints in physics-informed neural networks
 
-This repository contains the code to reproduce the four numerical experiments in the paper [When and why can integral constraints improve the accuracy of physics-informed neural networks?](https://arxiv.org/abs/2611.25515).
+This repository contains the code to reproduce the four numerical experiments in Myeong-Su Lee's paper [When and why can integral constraints improve the accuracy of physics-informed neural networks?](https://arxiv.org/abs/2611.25515).
 
 ## Environment
 
@@ -18,7 +18,7 @@ python -m pip install -r requirements.txt
 To reproduce all four experiments with the parameters and seeds used in the paper, run
 
 ```bash
-python run_paper.py --example all --output runs/paper
+python run.py --output runs/all
 ```
 
 To run a single example, choose one of the commands below. Each trains both the Standard and Augmented models and saves the results under `runs/`.
@@ -29,4 +29,3 @@ python -m examples.helmholtz.run --epsilon 0.01 --seed 11
 python -m examples.burgers.run --epsilon 0.1 --seed 11
 python -m examples.reaction_diffusion.run --time 16 --seed 11
 ```
-

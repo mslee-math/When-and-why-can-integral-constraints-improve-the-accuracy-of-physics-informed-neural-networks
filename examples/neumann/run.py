@@ -31,7 +31,7 @@ def train(epsilon, seed, method, output, device):
     torch.use_deterministic_algorithms(True)
     torch.manual_seed(seed)
     model = TrialNet().to(device)
-    # The original initial derivative check restored weights from a flat vector.
+    # Store the initial parameters as views of a single flat tensor.
     params = list(model.parameters())
     torch.nn.utils.vector_to_parameters(parameters_to_vector(params).detach().clone(), params)
     batches = sobol_batches(seed, 1, 101, 512).to(device)

@@ -15,13 +15,7 @@ def comparison(a, b, atol=1e-12, rtol=1e-3):
 
 def quadrature_qa(model, problem, parameter, device, dtype, rule_config=None,
                   atol=1e-12, rtol=1e-3):
-    """Compare actual loss values AND complete model-parameter gradients.
-
-    PDE refinement is checked as well as the added integral. Both arms use
-    this same diagnostic. This is internal implementation QA, not a theorem
-    about finite sampling or optimizer convergence. Parameter .grad fields
-    are not modified (autograd.grad only).
-    """
+    """Compare both loss terms and their parameter gradients on two quadrature grids."""
     parameters = tuple(p for p in model.parameters() if p.requires_grad)
     levels = {}
     for level in ("train", "fine"):

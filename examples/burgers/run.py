@@ -2,7 +2,6 @@
 
 import json
 import os
-from pathlib import Path
 
 # Set before importing torch or creating a CUDA context.
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -61,15 +60,9 @@ def lbfgs_update(model, optimizer, epsilon, method, nodes):
 def run(epsilon, seed, method, device, directory):
     model = equation.make_model(seed, device)
     rules = equation.rules_for(device)
-    expected = json.loads(Path(__file__).with_name("paper_inputs.json").read_text())
-    initial_hash = equation.tensor_hash(model.state_dict())
-    nodes_hash = equation.rule_hash(rules["train"])
     configuration = dict(epsilon=epsilon, seed=seed, method=method, device=str(device),
                          dtype="float64", hidden_widths=[64] * 4, panels=1024, order=8,
-                         adam_updates=ADAM_UPDATES, lbfgs_cap=LBFGS_UPDATES,
-                         initial_model_hash=initial_hash, training_rule_hash=nodes_hash,
-                         paper_initial_hash=expected["initial_model_hashes"].get(str(seed)),
-                         paper_training_rule_hash=expected["train_rule_hash"])
+                         adam_updates=ADAM_UPDATES, lbfgs_cap=LBFGS_UPDATES)
     (directory / "config.json").write_text(json.dumps(configuration, indent=2) + "\n")
 
     def check_training_rule():

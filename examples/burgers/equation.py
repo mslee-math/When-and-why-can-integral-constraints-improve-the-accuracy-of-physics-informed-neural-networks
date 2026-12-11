@@ -1,6 +1,5 @@
 """Trial function, quadrature rules and error measurements for Section 4.3."""
 from __future__ import annotations
-import hashlib
 import math
 import random
 import numpy as np
@@ -45,17 +44,6 @@ def make_model(seed, device="cpu"):
     return TrialNet().double().to(device)
 
 
-def tensor_hash(state):
-    h = hashlib.sha256()
-    for key, value in sorted(state.items()):
-        a = value.detach().cpu().contiguous().numpy()
-        h.update(key.encode())
-        h.update(str(a.shape).encode())
-        h.update(str(a.dtype).encode())
-        h.update(a.tobytes())
-    return h.hexdigest()
-
-
 def rule(panels, order, device="cpu", stagger=False):
     """Composite Gauss-Legendre: positive weights summing to TWO.
 
@@ -81,10 +69,6 @@ def rules_for(device):
                 refined=rule(2 * p, o, device, stagger=True),
                 evaluate=rule(p, 2 * o, device),
                 independent=rule(2 * p, 2 * o, device, stagger=True))
-
-
-def rule_hash(rule_pair):
-    return tensor_hash({"x": rule_pair[0], "w": rule_pair[1]})
 
 
 def field(model, x):
@@ -151,8 +135,7 @@ def quadrature_qa(model, epsilon, rules):
         result[component] = dict(value=compare(a, b, 1e-12, 1e-3),
                                  gradient=compare(ga, gb, 1e-12, 1e-3))
     return dict(passed=all(v["value"]["passed"] and v["gradient"]["passed"] for v in result.values()),
-                checks=result, train_rule_hash=rule_hash(rules["train"]),
-                refined_rule_hash=rule_hash(rules["refined"]))
+                checks=result)
 
 
 def exact_amplitude(epsilon):

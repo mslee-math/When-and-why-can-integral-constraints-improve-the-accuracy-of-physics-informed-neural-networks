@@ -23,7 +23,7 @@ class TrialNet(nn.Module):
             if i < len(sizes) - 2:
                 layers.append(nn.Tanh())
         self.net = nn.Sequential(*layers)
-        # The archived initialization creates all layers before resetting their weights.
+        # Initialize all layers before applying Xavier initialization to their weights.
         for layer in self.net:
             if isinstance(layer, nn.Linear):
                 nn.init.xavier_normal_(layer.weight)
